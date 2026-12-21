@@ -30,6 +30,15 @@ upsertPokemon:
 INSERT OR REPLACE INTO Pokemon(id, name, apiUrl, cachedAt)
 VALUES (?, ?, ?, ?);
 
+insertPokemonIfAbsent:
+INSERT OR IGNORE INTO Pokemon(id, name, apiUrl, cachedAt)
+VALUES (?, ?, ?, ?);
+
+updatePokemonFromDetail:
+UPDATE Pokemon
+SET name = ?, apiUrl = COALESCE(apiUrl, ?), cachedAt = ?
+WHERE id = ?;
+
 replaceAbilities:
 DELETE FROM PokemonAbility WHERE pokemonId = ?;
 

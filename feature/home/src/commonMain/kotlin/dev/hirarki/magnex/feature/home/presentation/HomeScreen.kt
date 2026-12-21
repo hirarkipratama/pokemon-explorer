@@ -30,7 +30,11 @@ import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
 @Suppress("FunctionNaming", "ktlint:standard:function-naming")
-fun HomeScreen(onOpenSearch: () -> Unit, onOpenDetail: (String) -> Unit, viewModel: HomeViewModel = koinViewModel()) {
+fun HomeScreen(
+    onOpenSearch: () -> Unit,
+    onOpenDetail: (String) -> Unit,
+    viewModel: HomeViewModel = koinViewModel(),
+) {
     val state by viewModel.state.collectAsState()
     val listState = rememberLazyListState()
 
@@ -54,40 +58,51 @@ fun HomeScreen(onOpenSearch: () -> Unit, onOpenDetail: (String) -> Unit, viewMod
             state.isLoading && state.pokemon.isEmpty() -> LoadingState()
             state.error != null && state.pokemon.isEmpty() -> ErrorState(state.error!!) { viewModel.loadInitial() }
             state.pokemon.isEmpty() -> EmptyState("No Pokémon found")
-            else -> LazyColumn(
-                state = listState,
-                modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                itemsIndexed(state.pokemon, key = { _, pokemon -> pokemon.id }) { _, pokemon ->
-                    PokemonListItem(pokemon) { viewModel.openDetail(pokemon) }
+            else ->
+                LazyColumn(
+                    state = listState,
+                    modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    itemsIndexed(state.pokemon, key = { _, pokemon -> pokemon.id }) { _, pokemon ->
+                        PokemonListItem(pokemon) { viewModel.openDetail(pokemon) }
+                    }
+                    if (state.isLoadingMore) item { LinearProgressIndicator(Modifier.fillMaxWidth().padding(12.dp)) }
+                    if (state.error != null) item { ErrorState(state.error!!) { viewModel.loadMore() } }
                 }
-                if (state.isLoadingMore) item { LinearProgressIndicator(Modifier.fillMaxWidth().padding(12.dp)) }
-                if (state.error != null) item { ErrorState(state.error!!) { viewModel.loadMore() } }
-            }
         }
     }
 }
 
 @Composable
-fun PokemonListItem(pokemon: Pokemon, onClick: () -> Unit) {
+@Suppress("FunctionNaming", "ktlint:standard:function-naming")
+fun PokemonListItem(
+    pokemon: Pokemon,
+    onClick: () -> Unit,
+) {
     Card(Modifier.fillMaxWidth().clickable(onClick = onClick)) {
         Text(pokemon.name.replaceFirstChar { it.titlecase() }, modifier = Modifier.padding(18.dp), fontWeight = FontWeight.Medium)
     }
 }
 
 @Composable
+@Suppress("FunctionNaming", "ktlint:standard:function-naming")
 fun LoadingState() {
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
 }
 
 @Composable
+@Suppress("FunctionNaming", "ktlint:standard:function-naming")
 fun EmptyState(message: String) {
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Text(message) }
 }
 
 @Composable
-fun ErrorState(message: String, onRetry: () -> Unit) {
+@Suppress("FunctionNaming", "ktlint:standard:function-naming")
+fun ErrorState(
+    message: String,
+    onRetry: () -> Unit,
+) {
     Column(Modifier.fillMaxWidth().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Text(message)
         Button(onClick = onRetry, modifier = Modifier.padding(top = 12.dp)) { Text("Retry") }

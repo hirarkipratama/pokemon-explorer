@@ -26,7 +26,11 @@ import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
 @Suppress("FunctionNaming", "ktlint:standard:function-naming")
-fun SearchScreen(onBack: () -> Unit, onOpenDetail: (String) -> Unit, viewModel: SearchViewModel = koinViewModel()) {
+fun SearchScreen(
+    onBack: () -> Unit,
+    onOpenDetail: (String) -> Unit,
+    viewModel: SearchViewModel = koinViewModel(),
+) {
     val state by viewModel.state.collectAsState()
     LaunchedEffect(viewModel) {
         viewModel.events.collect { event ->
@@ -51,19 +55,24 @@ fun SearchScreen(onBack: () -> Unit, onOpenDetail: (String) -> Unit, viewModel: 
         when {
             state.isLoading -> LoadingState()
             state.error != null -> ErrorState(state.error!!) { viewModel.submit() }
-            state.result != null -> Card(Modifier.fillMaxWidth().padding(top = 16.dp)) {
-                Column(Modifier.padding(18.dp)) {
-                    Text(state.result!!.name.replaceFirstChar { it.titlecase() }, fontWeight = FontWeight.Bold)
-                    Button(onClick = viewModel::selectResult, modifier = Modifier.padding(top = 12.dp)) { Text("View details") }
+            state.result != null ->
+                Card(Modifier.fillMaxWidth().padding(top = 16.dp)) {
+                    Column(Modifier.padding(18.dp)) {
+                        Text(state.result!!.name.replaceFirstChar { it.titlecase() }, fontWeight = FontWeight.Bold)
+                        Button(onClick = viewModel::selectResult, modifier = Modifier.padding(top = 12.dp)) { Text("View details") }
+                    }
                 }
-            }
         }
     }
 }
 
 @Composable
 @Suppress("FunctionNaming", "ktlint:standard:function-naming")
-fun DetailScreen(name: String, onBack: () -> Unit, viewModel: DetailViewModel = koinViewModel()) {
+fun DetailScreen(
+    name: String,
+    onBack: () -> Unit,
+    viewModel: DetailViewModel = koinViewModel(),
+) {
     val state by viewModel.state.collectAsState()
     LaunchedEffect(name) { viewModel.load(name) }
 
@@ -75,11 +84,14 @@ fun DetailScreen(name: String, onBack: () -> Unit, viewModel: DetailViewModel = 
             state.error != null -> ErrorState(state.error!!) { viewModel.load(name) }
             state.pokemon != null -> {
                 Text("Abilities", modifier = Modifier.padding(top = 20.dp, bottom = 8.dp), fontWeight = FontWeight.Medium)
-                if (state.pokemon!!.abilities.isEmpty()) Text("No abilities available")
-                else LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    items(state.pokemon!!.abilities) { ability ->
-                        Card(Modifier.fillMaxWidth()) {
-                            Text(ability.name.replace('-', ' ').replaceFirstChar { it.titlecase() }, modifier = Modifier.padding(16.dp))
+                if (state.pokemon!!.abilities.isEmpty()) {
+                    Text("No abilities available")
+                } else {
+                    LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        items(state.pokemon!!.abilities) { ability ->
+                            Card(Modifier.fillMaxWidth()) {
+                                Text(ability.name.replace('-', ' ').replaceFirstChar { it.titlecase() }, modifier = Modifier.padding(16.dp))
+                            }
                         }
                     }
                 }
@@ -89,12 +101,25 @@ fun DetailScreen(name: String, onBack: () -> Unit, viewModel: DetailViewModel = 
 }
 
 @Composable
-fun ProfileScreen(name: String, email: String, isSubmitting: Boolean, onLogout: () -> Unit) {
-    Column(Modifier.fillMaxSize().padding(20.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
+@Suppress("FunctionNaming", "ktlint:standard:function-naming")
+fun ProfileScreen(
+    name: String,
+    email: String,
+    isSubmitting: Boolean,
+    onLogout: () -> Unit,
+) {
+    Column(
+        Modifier.fillMaxSize().padding(20.dp),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
         Text("Profile", fontWeight = FontWeight.Bold)
         Text(name, modifier = Modifier.padding(top = 16.dp), textAlign = TextAlign.Center)
         Text(email, modifier = Modifier.padding(top = 6.dp), textAlign = TextAlign.Center)
-        if (isSubmitting) CircularProgressIndicator(Modifier.padding(top = 20.dp))
-        else Button(onClick = onLogout, modifier = Modifier.padding(top = 20.dp)) { Text("Logout") }
+        if (isSubmitting) {
+            CircularProgressIndicator(Modifier.padding(top = 20.dp))
+        } else {
+            Button(onClick = onLogout, modifier = Modifier.padding(top = 20.dp)) { Text("Logout") }
+        }
     }
 }

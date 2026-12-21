@@ -7,6 +7,7 @@ import dev.hirarki.magnex.feature.home.domain.GetPokemonPageUseCase
 import dev.hirarki.magnex.feature.home.domain.Pokemon
 import dev.hirarki.magnex.feature.home.domain.PokemonError
 import dev.hirarki.magnex.feature.home.domain.SearchPokemonUseCase
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -36,7 +37,9 @@ class HomeViewModel(private val getPage: GetPokemonPageUseCase) : ViewModel() {
     private val _events = MutableSharedFlow<HomeEvent>(extraBufferCapacity = 2)
     val events: SharedFlow<HomeEvent> = _events.asSharedFlow()
 
-    init { loadInitial() }
+    init {
+        loadInitial()
+    }
 
     fun loadInitial() {
         if (loading) return
@@ -47,9 +50,13 @@ class HomeViewModel(private val getPage: GetPokemonPageUseCase) : ViewModel() {
                 val page = getPage(0)
                 _state.value = _state.value.copy(pokemon = page.items, hasNextPage = page.hasNextPage, isLoading = false)
                 nextOffset = page.items.size
+            } catch (error: CancellationException) {
+                throw error
             } catch (error: Exception) {
                 _state.value = _state.value.copy(isLoading = false, error = error.message ?: "Unable to load Pokémon")
-            } finally { loading = false }
+            } finally {
+                loading = false
+            }
         }
     }
 
@@ -62,19 +69,26 @@ class HomeViewModel(private val getPage: GetPokemonPageUseCase) : ViewModel() {
                 val page = getPage(nextOffset)
                 val existingIds = _state.value.pokemon.map { it.id }.toSet()
                 val additions = page.items.filter { it.id !in existingIds }
-                _state.value = _state.value.copy(
-                    pokemon = _state.value.pokemon + additions,
-                    isLoadingMore = false,
-                    hasNextPage = page.hasNextPage,
-                )
+                _state.value =
+                    _state.value.copy(
+                        pokemon = _state.value.pokemon + additions,
+                        isLoadingMore = false,
+                        hasNextPage = page.hasNextPage,
+                    )
                 if (page.items.isNotEmpty()) nextOffset += page.items.size
+            } catch (error: CancellationException) {
+                throw error
             } catch (error: Exception) {
                 _state.value = _state.value.copy(isLoadingMore = false, error = error.message ?: "Unable to load more Pokémon")
-            } finally { loading = false }
+            } finally {
+                loading = false
+            }
         }
     }
 
-    fun openDetail(pokemon: Pokemon) { _events.tryEmit(HomeEvent.NavigateToDetail(pokemon.name)) }
+    fun openDetail(pokemon: Pokemon) {
+        _events.tryEmit(HomeEvent.NavigateToDetail(pokemon.name))
+    }
 }
 
 data class SearchUiState(
@@ -84,7 +98,9 @@ data class SearchUiState(
     val error: String? = null,
 )
 
-sealed interface SearchEvent { data class NavigateToDetail(val name: String) : SearchEvent }
+sealed interface SearchEvent {
+    data class NavigateToDetail(val name: String) : SearchEvent
+}
 
 class SearchViewModel(private val search: SearchPokemonUseCase) : ViewModel() {
     private val _state = MutableStateFlow(SearchUiState())
@@ -92,7 +108,9 @@ class SearchViewModel(private val search: SearchPokemonUseCase) : ViewModel() {
     private val _events = MutableSharedFlow<SearchEvent>(extraBufferCapacity = 2)
     val events: SharedFlow<SearchEvent> = _events.asSharedFlow()
 
-    fun onQueryChange(query: String) { _state.value = _state.value.copy(query = query, error = null) }
+    fun onQueryChange(query: String) {
+        _state.value = _state.value.copy(query = query, error = null)
+    }
 
     fun submit() {
         val query = _state.value.query
@@ -105,6 +123,8 @@ class SearchViewModel(private val search: SearchPokemonUseCase) : ViewModel() {
                 _state.value = _state.value.copy(isLoading = false, error = error.message)
             } catch (_: PokemonError.NotFound) {
                 _state.value = _state.value.copy(isLoading = false, error = "Pokémon not found")
+            } catch (error: CancellationException) {
+                throw error
             } catch (error: PokemonError) {
                 _state.value = _state.value.copy(isLoading = false, error = error.message)
             } catch (_: Exception) {
@@ -113,7 +133,9 @@ class SearchViewModel(private val search: SearchPokemonUseCase) : ViewModel() {
         }
     }
 
-    fun selectResult() { _state.value.result?.let { _events.tryEmit(SearchEvent.NavigateToDetail(it.name)) } }
+    fun selectResult() {
+        _state.value.result?.let { _events.tryEmit(SearchEvent.NavigateToDetail(it.name)) }
+    }
 }
 
 data class DetailUiState(
@@ -132,6 +154,8 @@ class DetailViewModel(private val getByName: GetPokemonByNameUseCase) : ViewMode
             try {
                 val pokemon = getByName(name)
                 _state.value = _state.value.copy(pokemon = pokemon, isLoading = false)
+            } catch (error: CancellationException) {
+                throw error
             } catch (error: PokemonError) {
                 _state.value = _state.value.copy(isLoading = false, pokemon = null, error = error.message)
             } catch (_: Exception) {

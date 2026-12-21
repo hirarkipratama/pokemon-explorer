@@ -47,14 +47,24 @@ fun AuthenticationScreen(viewModel: AuthenticationViewModel = koinViewModel()) {
         when (val authentication = uiState.authentication) {
             AuthenticationState.Loading -> CircularProgressIndicator()
             AuthenticationState.Unauthenticated -> AuthForm(uiState, viewModel)
-            is AuthenticationState.Authenticated -> Profile(authentication.user.name, authentication.user.email, uiState.isSubmitting, viewModel::logout)
+            is AuthenticationState.Authenticated ->
+                Profile(
+                    authentication.user.name,
+                    authentication.user.email,
+                    uiState.isSubmitting,
+                    viewModel::logout,
+                )
         }
         SnackbarHost(snackbarHostState)
     }
 }
 
 @Composable
-private fun AuthForm(uiState: AuthenticationUiState, viewModel: AuthenticationViewModel) {
+@Suppress("FunctionNaming", "ktlint:standard:function-naming")
+private fun AuthForm(
+    uiState: AuthenticationUiState,
+    viewModel: AuthenticationViewModel,
+) {
     var isRegistering by remember { mutableStateOf(false) }
     var name by remember { mutableStateOf("") }
     var email by remember { mutableStateOf("") }
@@ -93,7 +103,10 @@ private fun AuthForm(uiState: AuthenticationUiState, viewModel: AuthenticationVi
     if (isRegistering) {
         OutlinedTextField(
             value = confirmPassword,
-            onValueChange = { confirmPassword = it; confirmPasswordError = null },
+            onValueChange = {
+                confirmPassword = it
+                confirmPasswordError = null
+            },
             label = { Text("Confirm password") },
             visualTransformation = PasswordVisualTransformation(),
             isError = confirmPasswordError != null,
@@ -115,7 +128,9 @@ private fun AuthForm(uiState: AuthenticationUiState, viewModel: AuthenticationVi
                         confirmPasswordError = null
                         viewModel.register(name, email, password)
                     }
-                } else viewModel.login(email, password)
+                } else {
+                    viewModel.login(email, password)
+                }
             },
             modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
         ) { Text(if (isRegistering) "Register" else "Login") }
@@ -127,10 +142,19 @@ private fun AuthForm(uiState: AuthenticationUiState, viewModel: AuthenticationVi
 }
 
 @Composable
-private fun Profile(name: String, email: String, isSubmitting: Boolean, onLogout: () -> Unit) {
+@Suppress("FunctionNaming", "ktlint:standard:function-naming")
+private fun Profile(
+    name: String,
+    email: String,
+    isSubmitting: Boolean,
+    onLogout: () -> Unit,
+) {
     Text("Profile")
     Text(name, modifier = Modifier.padding(top = 16.dp))
     Text(email, modifier = Modifier.padding(top = 8.dp))
-    if (isSubmitting) CircularProgressIndicator(modifier = Modifier.padding(top = 16.dp))
-    else Button(onClick = onLogout, modifier = Modifier.padding(top = 16.dp)) { Text("Logout") }
+    if (isSubmitting) {
+        CircularProgressIndicator(modifier = Modifier.padding(top = 16.dp))
+    } else {
+        Button(onClick = onLogout, modifier = Modifier.padding(top = 16.dp)) { Text("Logout") }
+    }
 }

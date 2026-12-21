@@ -31,7 +31,7 @@ private sealed interface AppRoute {
 
     data object Search : AppRoute
 
-    data class Detail(val name: String) : AppRoute
+    data class Detail(val name: String, val returnToSearch: Boolean) : AppRoute
 }
 
 @Composable
@@ -92,19 +92,19 @@ private fun mainContent(
                         MainTab.Home ->
                             HomeScreen(
                                 onOpenSearch = { route = AppRoute.Search },
-                                onOpenDetail = { route = AppRoute.Detail(it) },
+                                onOpenDetail = { route = AppRoute.Detail(it, returnToSearch = false) },
                             )
                         MainTab.Profile -> ProfileScreen(name, email, isSubmitting, onLogout)
                     }
                 AppRoute.Search ->
                     SearchScreen(
                         onBack = { route = AppRoute.Main },
-                        onOpenDetail = { route = AppRoute.Detail(it) },
+                        onOpenDetail = { route = AppRoute.Detail(it, returnToSearch = true) },
                     )
                 is AppRoute.Detail ->
                     DetailScreen(
                         name = currentRoute.name,
-                        onBack = { route = AppRoute.Search },
+                        onBack = { route = if (currentRoute.returnToSearch) AppRoute.Search else AppRoute.Main },
                     )
             }
         }

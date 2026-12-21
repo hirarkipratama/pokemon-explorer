@@ -4,10 +4,15 @@ import kotlinx.coroutines.flow.Flow
 
 sealed class AuthenticationError(message: String) : Exception(message) {
     data object InvalidName : AuthenticationError("Name is required")
+
     data object InvalidEmail : AuthenticationError("Enter a valid email address")
+
     data object InvalidPassword : AuthenticationError("Password must be at least 8 characters")
+
     data object DuplicateEmail : AuthenticationError("An account with this email already exists")
+
     data object InvalidCredentials : AuthenticationError("Email or password is incorrect")
+
     data object StorageFailure : AuthenticationError("Unable to access local account data")
 }
 
@@ -20,20 +25,37 @@ data class User(
 
 sealed interface AuthenticationState {
     data object Unauthenticated : AuthenticationState
+
     data object Loading : AuthenticationState
+
     data class Authenticated(val user: User) : AuthenticationState
 }
 
 interface AuthenticationRepository {
-    suspend fun register(name: String, email: String, password: String): User
-    suspend fun login(email: String, password: String): User
+    suspend fun register(
+        name: String,
+        email: String,
+        password: String,
+    ): User
+
+    suspend fun login(
+        email: String,
+        password: String,
+    ): User
+
     suspend fun logout()
+
     suspend fun getCurrentUser(): User?
+
     fun observeAuthenticationState(): Flow<AuthenticationState>
 }
 
 class RegisterUseCase(private val repository: AuthenticationRepository) {
-    suspend operator fun invoke(name: String, email: String, password: String): User {
+    suspend operator fun invoke(
+        name: String,
+        email: String,
+        password: String,
+    ): User {
         validateName(name)
         validateEmail(email)
         validatePassword(password)
@@ -59,7 +81,10 @@ class RegisterUseCase(private val repository: AuthenticationRepository) {
 }
 
 class LoginUseCase(private val repository: AuthenticationRepository) {
-    suspend operator fun invoke(email: String, password: String): User {
+    suspend operator fun invoke(
+        email: String,
+        password: String,
+    ): User {
         if (!email.trim().matches(EMAIL_REGEX)) throw AuthenticationError.InvalidEmail
         if (password.isEmpty()) throw AuthenticationError.InvalidPassword
         return repository.login(email.trim().lowercase(), password)

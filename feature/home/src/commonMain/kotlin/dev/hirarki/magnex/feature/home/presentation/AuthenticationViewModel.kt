@@ -8,7 +8,6 @@ import dev.hirarki.magnex.feature.home.domain.LoginUseCase
 import dev.hirarki.magnex.feature.home.domain.LogoutUseCase
 import dev.hirarki.magnex.feature.home.domain.ObserveAuthenticationStateUseCase
 import dev.hirarki.magnex.feature.home.domain.RegisterUseCase
-import dev.hirarki.magnex.feature.home.domain.User
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -51,14 +50,21 @@ class AuthenticationViewModel(
         }
     }
 
-    fun register(name: String, email: String, password: String) {
+    fun register(
+        name: String,
+        email: String,
+        password: String,
+    ) {
         submit {
             val user = register.invoke(name, email, password)
             _events.tryEmit(AuthenticationEvent.Message("Welcome, ${user.name}"))
         }
     }
 
-    fun login(email: String, password: String) {
+    fun login(
+        email: String,
+        password: String,
+    ) {
         submit {
             val user = login.invoke(email, password)
             _events.tryEmit(AuthenticationEvent.Message("Welcome back, ${user.name}"))
@@ -76,7 +82,17 @@ class AuthenticationViewModel(
     }
 
     private fun submit(action: suspend () -> Unit) {
-        _state.value = _state.value.copy(isSubmitting = true, nameError = null, emailError = null, passwordError = null, generalError = null)
+        if (_state.value.isSubmitting) return
+        val currentState = _state.value
+        val submittingState =
+            currentState.copy(
+                isSubmitting = true,
+                nameError = null,
+                emailError = null,
+                passwordError = null,
+                generalError = null,
+            )
+        _state.value = submittingState
         viewModelScope.launch {
             try {
                 action()

@@ -9,14 +9,14 @@ import dev.hirarki.magnex.feature.home.data.remote.PokemonApi
 import dev.hirarki.magnex.feature.home.data.remote.PokemonDetailDto
 import dev.hirarki.magnex.feature.home.domain.PokemonAbility
 import dev.hirarki.magnex.feature.home.domain.PokemonError
-import dev.hirarki.magnex.feature.home.domain.PokemonRepository
-import dev.hirarki.magnex.feature.home.domain.Pokemon as PokemonDomain
 import dev.hirarki.magnex.feature.home.domain.PokemonPage
+import dev.hirarki.magnex.feature.home.domain.PokemonRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import dev.hirarki.magnex.feature.home.domain.Pokemon as PokemonDomain
 
 class PokemonRepositoryImpl(
     private val api: PokemonApi,
@@ -25,24 +25,29 @@ class PokemonRepositoryImpl(
     private val pageRequests = Mutex()
     private val activePageOffsets = mutableSetOf<Int>()
 
-    override suspend fun getPage(offset: Int, limit: Int): PokemonPage {
-        val duplicate = pageRequests.withLock {
-            if (!activePageOffsets.add(offset)) true else false
-        }
+    override suspend fun getPage(
+        offset: Int,
+        limit: Int,
+    ): PokemonPage {
+        val duplicate =
+            pageRequests.withLock {
+                if (!activePageOffsets.add(offset)) true else false
+            }
         if (duplicate) {
             return cachedPage(offset)
         }
 
         return try {
             val response = api.getPage(limit, offset)
-            val items = response.results.mapIndexed { index, dto ->
-                val id = idFromUrl(dto.url)
-                database.transaction {
-                    database.pokemonQueries.upsertPokemon(id, dto.name, dto.url, 0L)
-                    database.pokemonQueries.insertPageItem(offset.toLong(), index.toLong(), id)
+            val items =
+                response.results.mapIndexed { index, dto ->
+                    val id = idFromUrl(dto.url)
+                    database.transaction {
+                        database.pokemonQueries.upsertPokemon(id, dto.name, dto.url, 0L)
+                        database.pokemonQueries.insertPageItem(offset.toLong(), index.toLong(), id)
+                    }
+                    PokemonDomain(id.toInt(), dto.name, dto.url)
                 }
-                PokemonDomain(id.toInt(), dto.name, dto.url)
-            }
 
             database.transaction {
                 database.pokemonQueries.deletePageItems(offset.toLong())
@@ -108,15 +113,17 @@ class PokemonRepositoryImpl(
     }
 
     private fun mapPokemonRow(row: Pokemon): PokemonDomain {
-        val abilities = database.pokemonQueries.selectPokemonAbilities(row.id)
-            .executeAsList()
-            .map { PokemonAbility(it) }
+        val abilities =
+            database.pokemonQueries.selectPokemonAbilities(row.id)
+                .executeAsList()
+                .map { PokemonAbility(it) }
         return PokemonDomain(row.id.toInt(), row.name, row.apiUrl, abilities, row.cachedAt)
     }
 
     private fun persistDetail(detail: PokemonDetailDto) {
         database.transaction {
-            database.pokemonQueries.upsertPokemon(detail.id.toLong(), detail.name, null, 0L)
+            database.pokemonQueries.insertPokemonIfAbsent(detail.id.toLong(), detail.name, null, 0L)
+            database.pokemonQueries.updatePokemonFromDetail(detail.name, null, 0L, detail.id.toLong())
             database.pokemonQueries.replaceAbilities(detail.id.toLong())
             detail.abilities.forEach { ability ->
                 database.pokemonQueries.insertAbility(detail.id.toLong(), ability.ability.name)

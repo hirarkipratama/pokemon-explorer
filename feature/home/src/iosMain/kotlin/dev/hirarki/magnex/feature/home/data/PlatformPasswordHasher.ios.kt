@@ -19,21 +19,25 @@ actual class PlatformPasswordHasher actual constructor() : PasswordHasher {
         return salt.toByteArray()
     }
 
-    actual override fun hash(password: String, salt: ByteArray): ByteArray {
+    actual override fun hash(
+        password: String,
+        salt: ByteArray,
+    ): ByteArray {
         val passwordBytes = password.encodeToByteArray()
         val saltBytes = salt.toUByteArray()
         val derived = UByteArray(32)
         passwordBytes.usePinned { passwordPinned ->
             saltBytes.usePinned { saltPinned ->
                 derived.usePinned { derivedPinned ->
-                    val status = magnexPbkdf2(
-                        passwordPinned.addressOf(0),
-                        passwordBytes.size.toULong(),
-                        saltPinned.addressOf(0),
-                        saltBytes.size.toULong(),
-                        derivedPinned.addressOf(0),
-                        derived.size.toULong(),
-                    )
+                    val status =
+                        magnexPbkdf2(
+                            passwordPinned.addressOf(0),
+                            passwordBytes.size.toULong(),
+                            saltPinned.addressOf(0),
+                            saltBytes.size.toULong(),
+                            derivedPinned.addressOf(0),
+                            derived.size.toULong(),
+                        )
                     if (status != 0) throw IllegalStateException("Unable to derive password hash")
                 }
             }
@@ -41,7 +45,11 @@ actual class PlatformPasswordHasher actual constructor() : PasswordHasher {
         return derived.toByteArray()
     }
 
-    actual override fun verify(password: String, salt: ByteArray, expectedHash: ByteArray): Boolean {
+    actual override fun verify(
+        password: String,
+        salt: ByteArray,
+        expectedHash: ByteArray,
+    ): Boolean {
         val actual = hash(password, salt)
         if (actual.size != expectedHash.size) return false
         return actual.indices.all { (actual[it].toInt() xor expectedHash[it].toInt()) == 0 }

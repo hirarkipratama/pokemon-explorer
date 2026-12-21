@@ -8,7 +8,9 @@ import io.ktor.client.plugins.ResponseException
 import io.ktor.client.request.get
 import io.ktor.client.request.parameter
 import io.ktor.http.HttpStatusCode
+import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.SerializationException
 
 private const val POKEAPI_BASE_URL = "https://pokeapi.co/api/v2"
 
@@ -42,7 +44,10 @@ data class PokemonAbilitySlotDto(
 data class PokemonAbilityDto(val name: String)
 
 class PokemonApi(private val client: HttpClient) {
-    suspend fun getPage(limit: Int, offset: Int): PokemonListDto =
+    suspend fun getPage(
+        limit: Int,
+        offset: Int,
+    ): PokemonListDto =
         try {
             client.get("$POKEAPI_BASE_URL/pokemon") {
                 parameter("limit", limit)
@@ -59,15 +64,21 @@ class PokemonApi(private val client: HttpClient) {
             throw mapError(error)
         }
 
-    private fun normalizePathName(name: String): String =
-        name.trim().lowercase().replace(' ', '-')
+    private fun normalizePathName(name: String): String = name.trim().lowercase().replace(' ', '-')
 
     private fun mapError(error: Throwable): PokemonError =
         when (error) {
+            is CancellationException -> throw error
             is ResponseException ->
-                if (error.response.status == HttpStatusCode.NotFound) PokemonError.NotFound
-                else PokemonError.Network
-            is HttpRequestTimeoutException -> PokemonError.Offline
+                when (error.response.status) {
+                    HttpStatusCode.BadRequest -> PokemonError.BadRequest
+                    HttpStatusCode.Unauthorized -> PokemonError.Unauthorized
+                    HttpStatusCode.NotFound -> PokemonError.NotFound
+                    HttpStatusCode.TooManyRequests -> PokemonError.RateLimited
+                    else -> if (error.response.status.value >= 500) PokemonError.Server else PokemonError.Network
+                }
+            is HttpRequestTimeoutException -> PokemonError.Timeout
+            is SerializationException -> PokemonError.InvalidResponse
             else -> PokemonError.Network
         }
 }
