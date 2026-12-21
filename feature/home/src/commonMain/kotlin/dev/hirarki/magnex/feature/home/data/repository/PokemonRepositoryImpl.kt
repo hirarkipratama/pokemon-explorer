@@ -104,7 +104,7 @@ class PokemonRepositoryImpl(
         val rows = database.pokemonQueries.selectPagedPokemon(offset.toLong()).executeAsList()
         val items = rows.map(::mapPokemonRow)
         val metadata = database.pokemonQueries.selectPageMetadata(offset.toLong()).executeAsOneOrNull()
-        return PokemonPage(items, offset, metadata?.hasNext?.toInt() == 1)
+        return PokemonPage(items, offset, metadata?.hasNext?.toInt() == 1, isFromCache = true)
     }
 
     private fun cachedDetail(name: String): PokemonDomain? {
@@ -117,7 +117,7 @@ class PokemonRepositoryImpl(
             database.pokemonQueries.selectPokemonAbilities(row.id)
                 .executeAsList()
                 .map { PokemonAbility(it) }
-        return PokemonDomain(row.id.toInt(), row.name, row.apiUrl, abilities, row.cachedAt)
+        return PokemonDomain(row.id.toInt(), row.name, row.apiUrl, abilities, row.cachedAt, isFromCache = true)
     }
 
     private fun persistDetail(detail: PokemonDetailDto) {

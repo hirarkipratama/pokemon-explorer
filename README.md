@@ -93,6 +93,12 @@ xcodebuild -project iosApp/iosApp.xcodeproj -scheme iosApp -sdk iphonesimulator 
 
 The common test suites and module test tasks provide unit and integration coverage for configuration, authentication, pagination, PokeAPI DTO/mapping, repositories, networking, and Koin module resolution.
 
+## UI design
+
+- [UI/UX audit](docs/ui-ux/ui-ux-audit.md)
+- [Design direction](docs/ui-ux/design-direction.md)
+- [Design system](docs/ui-ux/design-system.md)
+
 ## Limitations
 
 - Authentication is local-only and does not synchronize with a remote account service.

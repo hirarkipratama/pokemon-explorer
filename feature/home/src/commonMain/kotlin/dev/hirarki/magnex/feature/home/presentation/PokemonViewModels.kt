@@ -26,6 +26,7 @@ data class HomeUiState(
     val isLoadingMore: Boolean = false,
     val hasNextPage: Boolean = true,
     val error: String? = null,
+    val isShowingCachedData: Boolean = false,
 )
 
 class HomeViewModel(private val getPage: GetPokemonPageUseCase) : ViewModel() {
@@ -48,7 +49,13 @@ class HomeViewModel(private val getPage: GetPokemonPageUseCase) : ViewModel() {
         viewModelScope.launch {
             try {
                 val page = getPage(0)
-                _state.value = _state.value.copy(pokemon = page.items, hasNextPage = page.hasNextPage, isLoading = false)
+                _state.value =
+                    _state.value.copy(
+                        pokemon = page.items,
+                        hasNextPage = page.hasNextPage,
+                        isLoading = false,
+                        isShowingCachedData = page.isFromCache,
+                    )
                 nextOffset = page.items.size
             } catch (error: CancellationException) {
                 throw error
@@ -74,6 +81,7 @@ class HomeViewModel(private val getPage: GetPokemonPageUseCase) : ViewModel() {
                         pokemon = _state.value.pokemon + additions,
                         isLoadingMore = false,
                         hasNextPage = page.hasNextPage,
+                        isShowingCachedData = _state.value.isShowingCachedData || page.isFromCache,
                     )
                 if (page.items.isNotEmpty()) nextOffset += page.items.size
             } catch (error: CancellationException) {
@@ -96,6 +104,8 @@ data class SearchUiState(
     val isLoading: Boolean = false,
     val result: Pokemon? = null,
     val error: String? = null,
+    val isNotFound: Boolean = false,
+    val isInvalidQuery: Boolean = false,
 )
 
 sealed interface SearchEvent {
@@ -109,20 +119,34 @@ class SearchViewModel(private val search: SearchPokemonUseCase) : ViewModel() {
     val events: SharedFlow<SearchEvent> = _events.asSharedFlow()
 
     fun onQueryChange(query: String) {
-        _state.value = _state.value.copy(query = query, error = null)
+        _state.value =
+            _state.value.copy(
+                query = query,
+                error = null,
+                result = null,
+                isNotFound = false,
+                isInvalidQuery = false,
+            )
     }
 
     fun submit() {
         val query = _state.value.query
-        _state.value = _state.value.copy(isLoading = true, error = null, result = null)
+        _state.value =
+            _state.value.copy(
+                isLoading = true,
+                error = null,
+                result = null,
+                isNotFound = false,
+                isInvalidQuery = false,
+            )
         viewModelScope.launch {
             try {
                 val pokemon = search(query)
                 _state.value = _state.value.copy(isLoading = false, result = pokemon)
             } catch (error: PokemonError.InvalidName) {
-                _state.value = _state.value.copy(isLoading = false, error = error.message)
+                _state.value = _state.value.copy(isLoading = false, error = error.message, isInvalidQuery = true)
             } catch (_: PokemonError.NotFound) {
-                _state.value = _state.value.copy(isLoading = false, error = "Pokémon not found")
+                _state.value = _state.value.copy(isLoading = false, isNotFound = true)
             } catch (error: CancellationException) {
                 throw error
             } catch (error: PokemonError) {

@@ -13,7 +13,6 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerializationException
 
-
 @Serializable
 data class PokemonListDto(
     val count: Int,

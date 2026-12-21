@@ -12,12 +12,14 @@ data class Pokemon(
     val apiUrl: String? = null,
     val abilities: List<PokemonAbility> = emptyList(),
     val cachedAt: Long = 0L,
+    val isFromCache: Boolean = false,
 )
 
 data class PokemonPage(
     val items: List<Pokemon>,
     val offset: Int,
     val hasNextPage: Boolean,
+    val isFromCache: Boolean = false,
 )
 
 sealed class PokemonError(message: String) : Exception(message) {
