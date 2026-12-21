@@ -1,112 +1,284 @@
-# MagNex Pokémon Explorer
+# MagNex
 
-MagNex is a Kotlin Multiplatform Pokémon Explorer for Android and iOS. It uses Compose Multiplatform for the shared application UI.
+**A Kotlin Multiplatform Pokémon explorer for Android and iOS**
+
+MagNex is a modular Compose Multiplatform application with local account authentication, Pokémon discovery, search, detail views, and offline-friendly SQLDelight caching.
+
+## Highlights
+
+- Native Android and iOS entry points sharing one Compose UI codebase
+- Local registration, login, session restoration, and logout
+- Paginated Pokémon browsing with infinite scrolling
+- Pokémon name search and detail/abilities views
+- SQLDelight caching with cache fallback
+- Clean module boundaries and environment-specific builds
+- Kotlin, Compose, Ktor, Koin, and SQLDelight on both platforms
 
 ## Features
 
-- Registration and login with locally persisted accounts
-- Session restoration and logout
-- Authenticated Home and Profile tabs
-- Pokémon pagination with an initial 10-item page and infinite scrolling
-- Pokémon name search
-- Pokémon detail with abilities
-- SQLDelight-backed list, detail, and ability caching
-- Loading, error, not-found, and retry states
+### Accounts
+
+- Register a local account
+- Sign in and restore an existing session
+- View profile information
+- Log out and clear the active session
+
+Authentication is intentionally local-only. Passwords are never stored as plaintext; platform-specific salted password hashing is used for stored credentials.
+
+### Pokémon explorer
+
+- Browse a 10-item Pokémon page at a time
+- Load additional pages as the list scrolls
+- Search Pokémon by name
+- Open a Pokémon detail page
+- View abilities
+- Recover from loading, error, not-found, and retry states
+- Use locally cached Pokémon data when remote data is unavailable
+
+## Screens
+
+The app is organized around three main areas:
+
+| Screen | Purpose |
+| --- | --- |
+| Authentication | Registration and sign-in |
+| Home | Paginated Pokémon discovery |
+| Search | Pokémon name lookup |
+| Detail | Pokémon information and abilities |
+| Profile | Local account details and logout |
+
+## Tech stack
+
+| Area | Technology |
+| --- | --- |
+| Shared language | [Kotlin Multiplatform](https://kotlinlang.org/docs/multiplatform.html) |
+| UI | [Compose Multiplatform](https://www.jetbrains.com/compose-multiplatform/) |
+| Networking | [Ktor](https://ktor.io/) with OkHttp on Android and Darwin on iOS |
+| Async state | Kotlin Coroutines and Flow/StateFlow |
+| Dependency injection | [Koin](https://insert-koin.io/) |
+| Local persistence | [SQLDelight](https://sqldelight.github.io/sqldelight/) |
+| Serialization | [Kotlinx Serialization](https://github.com/Kotlin/kotlinx.serialization) |
+| Android UI lifecycle | AndroidX Lifecycle and ViewModel Compose |
+| Build system | Gradle Kotlin DSL |
+| Android SDK | Android Gradle Plugin 9.2.1, compile/target SDK 37 |
+| Quality | ktlint and Detekt |
 
 ## Architecture
 
-The project preserves the existing modular dependency boundaries:
+MagNex uses a modular Kotlin Multiplatform layout with feature-level Clean Architecture boundaries.
 
 ```text
-androidApp -> composeApp -> feature:home, shared, styling, core
-             iosApp -> composeApp -> feature:home, shared, styling, core
-feature:home -> shared, styling
-shared -> core
+androidApp ───┐
+              ├──► composeApp ──┬──► feature:home
+iosApp ───────┘                 ├──► shared ──► core
+                                └──► styling
 ```
 
-- `:core` owns platform-neutral environment configuration.
-- `:shared` owns shared infrastructure, including Ktor clients, SQLDelight drivers/schema, platform information, and the shared DI module.
-- `:feature:home` contains local authentication, Pokémon discovery/detail/search, repositories, use cases, ViewModels, and Compose screens.
-- `:styling` owns the shared Material theme.
-- `:composeApp` owns shared application composition and the iOS `Shared` framework.
-- `:androidApp` owns Android startup and Android environment variants.
-- `iosApp` owns the SwiftUI/Xcode host and embeds `Shared`.
+| Module | Responsibility |
+| --- | --- |
+| `androidApp` | Android application entry point and environment flavors |
+| `iosApp` | SwiftUI/Xcode host that embeds the shared framework |
+| `composeApp` | Shared Compose application root and dependency composition |
+| `feature:home` | Authentication, Pokémon use cases, repositories, ViewModels, and screens |
+| `shared` | Networking, SQLDelight database/schema, platform implementations, and shared DI |
+| `styling` | Shared Material theme and reusable UI primitives |
+| `core` | Platform-neutral configuration and environment contracts |
 
-Clean Architecture boundaries are maintained inside `:feature:home`: `domain` contains contracts and use cases, `data/remote` owns PokeAPI DTOs and HTTP calls, `data/local` and SQLDelight own persistence, `data/repository` coordinates cache/network behavior, and `presentation` owns Compose UI and ViewModels.
+Inside `feature:home`, behavior is divided across presentation, domain, remote data, local data, and repository packages:
 
-## Technology stack
+```text
+presentation
+    │
+    ▼
+domain ─────► repository contracts
+    ▲
+    │
+data/repository ─┬─ data/remote (PokeAPI)
+                 └─ data/local (SQLDelight)
+```
 
-- Kotlin Multiplatform
-- Compose Multiplatform
-- Ktor
-- Kotlin Flow and StateFlow
-- Koin
-- SQLDelight
-- Kotlinx Serialization
-- AndroidX Lifecycle ViewModels
-- Kotlin coroutines
+For the complete module and dependency design, see [Module architecture](docs/01-module-architecture-guide.md).
 
-## Setup
+## Project structure
+
+```text
+MagNex/
+├── androidApp/       # Android application host
+├── composeApp/       # Shared Compose application and Shared framework
+├── core/             # Environment/configuration primitives
+├── feature/home/     # Pokémon and authentication feature
+├── iosApp/           # SwiftUI and Xcode project
+├── shared/           # Network, database, platform, and DI infrastructure
+├── styling/          # Shared Material theme
+├── docs/             # Architecture, RFCs, QA, and design documentation
+└── gradle/           # Gradle wrapper and version catalog
+```
+
+## Getting started
 
 ### Prerequisites
 
-- JDK compatible with the Gradle/Android project
-- Android Studio and Android SDK
-- Xcode 26 or later for iOS simulator builds
+- JDK 17 or newer
+- Android Studio or IntelliJ IDEA
+- Android SDK with API 37
+- macOS and Xcode 26+ for iOS development
+
+### Clone
+
+```shell
+git clone https://github.com/hirarkipratama/MagNex.git
+cd MagNex
+```
 
 ### Android
 
-Open the repository in Android Studio or run from the terminal:
+Open the repository in Android Studio and select an Android product flavor:
+
+- `production`
+- `uat`
+- `bvt`
+
+You can also build and install from the terminal.
 
 ```shell
+# Debug builds
 ./gradlew :androidApp:assembleProductionDebug
 ./gradlew :androidApp:assembleUatDebug
 ./gradlew :androidApp:assembleBvtDebug
+
+# Release build
 ./gradlew :androidApp:assembleProductionRelease
 ```
 
-The Android flavors are `production`, `uat`, and `bvt`. Their environment and PokeAPI base URL are configured in `androidApp/build.gradle.kts`.
+Android artifacts are generated under `androidApp/build/outputs/apk/`.
 
 ### iOS
 
-Shared targets compile with Gradle:
+Build the shared Kotlin framework:
 
 ```shell
-./gradlew :composeApp:compileKotlinIosSimulatorArm64
-./gradlew :composeApp:compileKotlinIosArm64
 ./gradlew :composeApp:linkDebugFrameworkIosSimulatorArm64
 ```
 
-Open `iosApp/iosApp.xcodeproj`, select the `iosApp` scheme, and choose `Config.production.xcconfig`, `Config.uat.xcconfig`, or `Config.bvt.xcconfig` through the project environment configuration. The iOS app reads `ENVIRONMENT` and `API_BASE_URL` from Info.plist. To build for an iOS simulator:
+Then open the Xcode project:
 
 ```shell
-xcodebuild -project iosApp/iosApp.xcodeproj -scheme iosApp -sdk iphonesimulator -configuration Debug build CODE_SIGNING_ALLOWED=NO
+open iosApp/iosApp.xcodeproj
 ```
 
-## Testing and quality
+Select the `iosApp` scheme and run it on an iOS Simulator.
+
+For a command-line simulator build:
 
 ```shell
-./gradlew :core:allTests :shared:allTests :feature:home:allTests :composeApp:allTests
-./gradlew :androidApp:ktlintCheck :core:ktlintCheck :shared:ktlintCheck :feature:home:ktlintCheck :styling:ktlintCheck :composeApp:ktlintCheck
-./gradlew :androidApp:detekt :core:detekt :shared:detekt :feature:home:detekt :styling:detekt :composeApp:detekt
+xcodebuild \
+  -project iosApp/iosApp.xcodeproj \
+  -scheme iosApp \
+  -sdk iphonesimulator \
+  -configuration Debug \
+  -destination 'generic/platform=iOS Simulator' \
+  CODE_SIGNING_ALLOWED=NO build
 ```
 
-The common test suites and module test tasks provide unit and integration coverage for configuration, authentication, pagination, PokeAPI DTO/mapping, repositories, networking, and Koin module resolution.
+## Environment configuration
 
-## UI design
+Android uses Gradle product flavors. The three flavors currently configure:
 
+| Flavor | Application ID | PokeAPI base URL |
+| --- | --- | --- |
+| `production` | `dev.hirarki.magnex` | `https://pokeapi.co/api/v2/` |
+| `uat` | `dev.hirarki.magnex.uat` | `https://pokeapi.co/api/v2/` |
+| `bvt` | `dev.hirarki.magnex.bvt` | `https://pokeapi.co/api/v2/` |
+
+iOS reads `ENVIRONMENT` and `API_BASE_URL` through Xcode configuration and `Info.plist`. The available configuration files are in `iosApp/Configuration/`.
+
+Do not place credentials or secrets in Gradle files, xcconfig files, or source code.
+
+## Running tests
+
+Run the common test suites:
+
+```shell
+./gradlew \
+  :core:allTests \
+  :shared:allTests \
+  :feature:home:allTests \
+  :composeApp:allTests \
+  --continue
+```
+
+The test suites cover configuration, authentication, Pokémon pagination, API DTO mapping, repositories, networking, and Koin module resolution.
+
+Run a single module's tests while iterating:
+
+```shell
+./gradlew :feature:home:allTests
+```
+
+## Code quality
+
+```shell
+# ktlint
+./gradlew \
+  :androidApp:ktlintCheck \
+  :core:ktlintCheck \
+  :shared:ktlintCheck \
+  :feature:home:ktlintCheck \
+  :styling:ktlintCheck \
+  :composeApp:ktlintCheck
+
+# Detekt
+./gradlew \
+  :androidApp:detekt \
+  :core:detekt \
+  :shared:detekt \
+  :feature:home:detekt \
+  :styling:detekt \
+  :composeApp:detekt
+```
+
+## Build verification
+
+A practical release and platform verification set is:
+
+```shell
+./gradlew \
+  :androidApp:assembleProductionDebug \
+  :androidApp:assembleUatDebug \
+  :androidApp:assembleBvtDebug \
+  :androidApp:assembleProductionRelease
+
+./gradlew \
+  :composeApp:compileKotlinIosSimulatorArm64 \
+  :composeApp:compileKotlinIosArm64 \
+  :composeApp:linkDebugFrameworkIosSimulatorArm64 \
+  :composeApp:linkDebugFrameworkIosArm64
+```
+
+## Documentation
+
+- [Module architecture](docs/01-module-architecture-guide.md)
+- [Architecture decisions](docs/implementation/architecture-decisions.md)
+- [Implementation plan](docs/implementation/implementation-plan.md)
+- [QA report](docs/implementation/qa-report.md)
+- [Final assessment checklist](docs/delivery/final-assessment-checklist.md)
+- [Final technical report](docs/delivery/final-report.md)
+- [UI/UX design direction](docs/ui-ux/design-direction.md)
+- [UI/UX design system](docs/ui-ux/design-system.md)
 - [UI/UX audit](docs/ui-ux/ui-ux-audit.md)
-- [Design direction](docs/ui-ux/design-direction.md)
-- [Design system](docs/ui-ux/design-system.md)
 
-## Limitations
+## Known limitations
 
-- Authentication is local-only and does not synchronize with a remote account service.
-- Passwords are represented by platform-specific salted password hashes; plaintext passwords are never persisted.
-- Offline data is cache-based and not a complete synchronization system. Cache freshness and replacement policies are limited.
-- iOS shared compilation and framework linking are verified. Interactive iOS UI and real-device/authentication flows require manual validation.
-- Android launcher, authentication, navigation, pagination, search, detail, offline, and logout flows require emulator/device manual verification because those interactions are not automated in this repository.
-- Some existing Detekt findings remain, primarily in the feature module. See `docs/implementation/qa-report.md`.
-- SQLDelight integration test coverage uses host-safe tests; real SQLDelight driver behavior should receive additional device integration testing.
+- Authentication is local-only and is not synchronized with a remote account service.
+- Offline behavior is cache-based, not a complete synchronization system.
+- Interactive Android and iOS acceptance flows require manual emulator/simulator validation.
+- Real SQLDelight driver behavior and device-only network scenarios need additional integration testing.
+- Some existing Detekt findings remain in the project. See [QA report](docs/implementation/qa-report.md).
 
-See [`docs/delivery/final-assessment-checklist.md`](docs/delivery/final-assessment-checklist.md) for the final checklist and [`docs/implementation/qa-report.md`](docs/implementation/qa-report.md) for the Phase 4 QA report.
+## Contributing
+
+1. Create a focused branch from the latest default branch.
+2. Keep changes within the relevant Gradle module.
+3. Add or update tests for behavior changes.
+4. Run the relevant test, ktlint, and Detekt tasks.
+5. Submit a pull request with the Android/iOS platforms and validation performed.
