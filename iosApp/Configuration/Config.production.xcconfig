@@ -1,5 +1,5 @@
 TEAM_ID=
-PRODUCT_NAME=MagNex
+PRODUCT_NAME=Pokemon Explorer
 PRODUCT_BUNDLE_IDENTIFIER=dev.hirarki.magnex.MagNex$(TEAM_ID)
 ENVIRONMENT=production
 API_BASE_URL = https:/$()/pokeapi.co/api/v2/

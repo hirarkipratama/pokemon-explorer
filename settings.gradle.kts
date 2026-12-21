@@ -1,4 +1,4 @@
-rootProject.name = "MagNex"
+rootProject.name = "Pokemon Explorer"
 
 pluginManagement {
     repositories {
