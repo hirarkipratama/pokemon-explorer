@@ -8,6 +8,6 @@ import dev.hirarki.magnex.styling.MagnexTheme
 @Suppress("FunctionNaming", "ktlint:standard:function-naming")
 fun App() {
     MagnexTheme {
-        HomeScreen()
+        dev.hirarki.magnex.feature.home.presentation.AuthenticationScreen()
     }
 }

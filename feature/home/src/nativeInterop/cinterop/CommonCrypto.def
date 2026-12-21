@@ -1,0 +1,5 @@
+headers = MagnexCrypto.h
+headerFilter = MagnexCrypto.h CommonCrypto/**
+package = CommonCrypto
+compilerOpts = -I src/nativeInterop/cinterop
+linkerOpts = -framework Security

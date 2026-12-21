@@ -10,8 +10,20 @@ plugins {
 }
 
 kotlin {
-    iosArm64()
-    iosSimulatorArm64()
+    iosArm64 {
+        compilations.getByName("main") {
+            cinterops.create("CommonCrypto") {
+                defFile(project.file("src/nativeInterop/cinterop/CommonCrypto.def"))
+            }
+        }
+    }
+    iosSimulatorArm64 {
+        compilations.getByName("main") {
+            cinterops.create("CommonCrypto") {
+                defFile(project.file("src/nativeInterop/cinterop/CommonCrypto.def"))
+            }
+        }
+    }
     android {
         namespace = "dev.hirarki.magnex.feature.home"
         compileSdk {
@@ -38,6 +50,7 @@ kotlin {
             implementation(libs.compose.ui)
             implementation(libs.androidx.lifecycle.viewmodelCompose)
             implementation(libs.kotlinx.coroutines.core)
+            implementation(libs.sqldelight.coroutines)
             api(libs.koin.core)
             implementation(libs.koin.compose)
             implementation(libs.koin.compose.viewmodel)

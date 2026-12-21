@@ -1,0 +1,46 @@
+CREATE TABLE AppUser (
+    id TEXT NOT NULL PRIMARY KEY,
+    name TEXT NOT NULL,
+    email TEXT NOT NULL UNIQUE,
+    passwordHash TEXT NOT NULL,
+    passwordSalt TEXT NOT NULL,
+    createdAt INTEGER NOT NULL
+);
+
+CREATE TABLE AuthSession (
+    id TEXT NOT NULL PRIMARY KEY,
+    userId TEXT NOT NULL UNIQUE,
+    createdAt INTEGER NOT NULL,
+    FOREIGN KEY (userId) REFERENCES AppUser(id) ON DELETE CASCADE
+);
+
+insertUser:
+INSERT INTO AppUser(id, name, email, passwordHash, passwordSalt, createdAt)
+VALUES (?, ?, ?, ?, ?, ?);
+
+selectUserByEmail:
+SELECT * FROM AppUser WHERE email = ?;
+
+selectUserById:
+SELECT * FROM AppUser WHERE id = ?;
+
+insertSession:
+INSERT OR REPLACE INTO AuthSession(id, userId, createdAt) VALUES (?, ?, ?);
+
+selectSession:
+SELECT * FROM AuthSession LIMIT 1;
+
+selectCurrentUser:
+SELECT AppUser.*
+FROM AuthSession
+INNER JOIN AppUser ON AppUser.id = AuthSession.userId
+LIMIT 1;
+
+observeCurrentUser:
+SELECT AppUser.*
+FROM AuthSession
+INNER JOIN AppUser ON AppUser.id = AuthSession.userId
+LIMIT 1;
+
+clearSession:
+DELETE FROM AuthSession;
