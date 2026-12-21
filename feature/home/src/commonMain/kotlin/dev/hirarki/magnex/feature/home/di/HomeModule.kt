@@ -3,8 +3,16 @@ package dev.hirarki.magnex.feature.home.di
 import dev.hirarki.magnex.feature.home.data.PlatformPasswordHasher
 import dev.hirarki.magnex.feature.home.data.PasswordHasher
 import dev.hirarki.magnex.feature.home.data.repository.AuthenticationRepositoryImpl
+import dev.hirarki.magnex.feature.home.data.remote.PokemonApi
+import dev.hirarki.magnex.feature.home.data.repository.PokemonRepositoryImpl
 import dev.hirarki.magnex.feature.home.domain.AuthenticationRepository
 import dev.hirarki.magnex.feature.home.domain.GreetingRepository
+import dev.hirarki.magnex.feature.home.domain.GetPokemonPageUseCase
+import dev.hirarki.magnex.feature.home.domain.GetPokemonByNameUseCase
+import dev.hirarki.magnex.feature.home.domain.SearchPokemonUseCase
+import dev.hirarki.magnex.feature.home.domain.ObserveCachedPokemonUseCase
+import dev.hirarki.magnex.feature.home.domain.ObserveCachedPokemonDetailUseCase
+import dev.hirarki.magnex.feature.home.domain.PokemonRepository
 import dev.hirarki.magnex.feature.home.domain.PlatformGreetingRepository
 import dev.hirarki.magnex.feature.home.domain.GetCurrentUserUseCase
 import dev.hirarki.magnex.feature.home.domain.LoginUseCase
@@ -24,11 +32,18 @@ val homeModule: Module =
         singleOf(::PlatformGreetingRepository) bind GreetingRepository::class
         singleOf(::PlatformPasswordHasher) bind PasswordHasher::class
         singleOf(::AuthenticationRepositoryImpl) bind AuthenticationRepository::class
+        singleOf(::PokemonApi)
+        singleOf(::PokemonRepositoryImpl) bind PokemonRepository::class
         singleOf(::RegisterUseCase)
         singleOf(::LoginUseCase)
         singleOf(::LogoutUseCase)
         singleOf(::GetCurrentUserUseCase)
         singleOf(::ObserveAuthenticationStateUseCase)
+        singleOf(::GetPokemonPageUseCase)
+        singleOf(::GetPokemonByNameUseCase)
+        singleOf(::SearchPokemonUseCase)
+        singleOf(::ObserveCachedPokemonUseCase)
+        singleOf(::ObserveCachedPokemonDetailUseCase)
         viewModelOf(::GreetingViewModel)
         viewModelOf(::AuthenticationViewModel)
     }

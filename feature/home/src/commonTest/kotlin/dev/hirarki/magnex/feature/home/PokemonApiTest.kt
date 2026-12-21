@@ -1,0 +1,62 @@
+package dev.hirarki.magnex.feature.home
+
+import dev.hirarki.magnex.feature.home.data.remote.PokemonApi
+import dev.hirarki.magnex.feature.home.domain.PokemonError
+import io.ktor.client.HttpClient
+import io.ktor.client.engine.mock.MockEngine
+import io.ktor.client.engine.mock.respond
+import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
+import io.ktor.http.ContentType
+import io.ktor.http.HttpHeaders
+import io.ktor.http.HttpStatusCode
+import io.ktor.http.headersOf
+import io.ktor.serialization.kotlinx.json.json
+import kotlinx.coroutines.test.runTest
+import kotlinx.serialization.json.Json
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+
+class PokemonApiTest {
+    @Test
+    fun successfulListing() = runTest {
+        val client = HttpClient(MockEngine { respond(
+            content = """{"count":1,"next":null,"previous":null,"results":[{"name":"bulbasaur","url":"https://pokeapi.co/api/v2/pokemon/1/"}]}""",
+            status = HttpStatusCode.OK,
+            headers = headersOf(HttpHeaders.ContentType, ContentType.Application.Json.toString()),
+        ) }) {
+            expectSuccess = true
+            install(ContentNegotiation) { json(Json { ignoreUnknownKeys = true }) }
+        }
+
+        val page = PokemonApi(client).getPage(10, 0)
+
+        assertEquals(1, page.count)
+        assertEquals("bulbasaur", page.results.single().name)
+    }
+
+    @Test
+    fun detailAndNotFoundMapping() = runTest {
+        val detailClient = HttpClient(MockEngine { respond(
+            content = """{"id":25,"name":"pikachu","abilities":[{"ability":{"name":"static"}}]}""",
+            status = HttpStatusCode.OK,
+            headers = headersOf(HttpHeaders.ContentType, ContentType.Application.Json.toString()),
+        ) }) {
+            expectSuccess = true
+            install(ContentNegotiation) { json(Json { ignoreUnknownKeys = true }) }
+        }
+        val detail = PokemonApi(detailClient).getDetail("pikachu")
+        assertEquals("pikachu", detail.name)
+        assertEquals("static", detail.abilities.single().ability.name)
+
+        val missingClient = HttpClient(MockEngine {
+            respond("{}", HttpStatusCode.NotFound)
+        }) {
+            expectSuccess = true
+            install(ContentNegotiation) { json(Json { ignoreUnknownKeys = true }) }
+        }
+        assertFailsWith<PokemonError.NotFound> {
+            PokemonApi(missingClient).getDetail("missing")
+        }
+    }
+}
