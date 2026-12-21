@@ -27,8 +27,13 @@ CREATE TABLE PokemonCacheMetadata (
 );
 
 upsertPokemon:
-INSERT OR REPLACE INTO Pokemon(id, name, apiUrl, cachedAt)
+INSERT OR IGNORE INTO Pokemon(id, name, apiUrl, cachedAt)
 VALUES (?, ?, ?, ?);
+
+updatePokemonFromPage:
+UPDATE Pokemon
+SET name = ?, apiUrl = ?, cachedAt = ?
+WHERE id = ?;
 
 insertPokemonIfAbsent:
 INSERT OR IGNORE INTO Pokemon(id, name, apiUrl, cachedAt)

@@ -7,7 +7,7 @@ import javax.crypto.spec.PBEKeySpec
 actual class PlatformPasswordHasher actual constructor() : PasswordHasher {
     private val random = SecureRandom()
 
-    actual override fun generateSalt(): ByteArray = ByteArray(16).also(random::nextBytes)
+    actual override fun generateSalt(): ByteArray = ByteArray(SALT_LENGTH).also(random::nextBytes)
 
     actual override fun hash(
         password: String,
@@ -34,5 +34,6 @@ actual class PlatformPasswordHasher actual constructor() : PasswordHasher {
     private companion object {
         const val ITERATIONS = 120_000
         const val KEY_LENGTH = 256
+        const val SALT_LENGTH = 16
     }
 }

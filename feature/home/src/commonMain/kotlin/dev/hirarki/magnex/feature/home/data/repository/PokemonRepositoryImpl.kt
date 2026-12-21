@@ -42,16 +42,15 @@ class PokemonRepositoryImpl(
             val items =
                 response.results.mapIndexed { index, dto ->
                     val id = idFromUrl(dto.url)
-                    database.transaction {
-                        database.pokemonQueries.upsertPokemon(id, dto.name, dto.url, 0L)
-                        database.pokemonQueries.insertPageItem(offset.toLong(), index.toLong(), id)
-                    }
                     PokemonDomain(id.toInt(), dto.name, dto.url)
                 }
 
             database.transaction {
                 database.pokemonQueries.deletePageItems(offset.toLong())
                 items.forEachIndexed { index, pokemon ->
+                    val url = response.results[index].url
+                    database.pokemonQueries.upsertPokemon(pokemon.id.toLong(), pokemon.name, url, 0L)
+                    database.pokemonQueries.updatePokemonFromPage(pokemon.name, url, 0L, pokemon.id.toLong())
                     database.pokemonQueries.insertPageItem(offset.toLong(), index.toLong(), pokemon.id.toLong())
                 }
                 val hasNext = response.next != null

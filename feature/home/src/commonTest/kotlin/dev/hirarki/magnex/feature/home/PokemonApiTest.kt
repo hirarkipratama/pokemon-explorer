@@ -25,14 +25,30 @@ class PokemonApiTest {
     fun successfulListing() =
         runTest {
             val responseBody =
-                """{"count":1,"next":null,"previous":null,"results":[{"name":"bulbasaur","url":"https://pokeapi.co/api/v2/pokemon/1/"}]}"""
+                """
+                {
+                    "count": 1,
+                    "next": null,
+                    "previous": null,
+                    "results": [
+                        {
+                            "name": "bulbasaur",
+                            "url": "https://pokeapi.co/api/v2/pokemon/1/"
+                        }
+                    ]
+                }
+                """.trimIndent()
             val client =
                 HttpClient(
                     MockEngine {
                         respond(
                             content = responseBody,
                             status = HttpStatusCode.OK,
-                            headers = headersOf(HttpHeaders.ContentType, ContentType.Application.Json.toString()),
+                            headers =
+                                headersOf(
+                                    HttpHeaders.ContentType,
+                                    ContentType.Application.Json.toString(),
+                                ),
                         )
                     },
                 ) {

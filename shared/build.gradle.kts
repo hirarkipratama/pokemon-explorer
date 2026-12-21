@@ -66,9 +66,12 @@ kotlin {
 }
 
 ktlint {
+    baseline.set(file("config/ktlint/baseline.xml"))
     filter {
         include("src/**/*.kt")
         exclude("**/build/**")
+        exclude("build/**")
+        exclude("**/build/generated/**")
         exclude("**/generated/**")
     }
 

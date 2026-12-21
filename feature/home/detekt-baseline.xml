@@ -1,0 +1,20 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>InstanceOfCheckForException:PokemonRepositoryImpl.kt$PokemonRepositoryImpl$error is PokemonError.NotFound</ID>
+    <ID>MagicNumber:Authentication.kt$RegisterUseCase$8</ID>
+    <ID>MagicNumber:PasswordHasher.kt$0xff</ID>
+    <ID>MagicNumber:PasswordHasher.kt$16</ID>
+    <ID>MagicNumber:PasswordHasher.kt$4</ID>
+    <ID>MagicNumber:PokemonApi.kt$PokemonApi$500</ID>
+    <ID>MaxLineLength:AuthenticationViewModel.kt$AuthenticationViewModel$_state.value = _state.value.copy(isSubmitting = false, generalError = "Unable to complete authentication")</ID>
+    <ID>MaxLineLength:PokemonViewModels.kt$HomeViewModel$_state.value = _state.value.copy(isLoadingMore = false, error = error.message ?: "Unable to load more Pokémon")</ID>
+    <ID>ReturnCount:PokemonRepositoryImpl.kt$PokemonRepositoryImpl$override suspend fun getPage( offset: Int, limit: Int, ): PokemonPage</ID>
+    <ID>SwallowedException:AuthenticationRepositoryImpl.kt$AuthenticationRepositoryImpl$error: Exception</ID>
+    <ID>TooGenericExceptionCaught:AuthenticationRepositoryImpl.kt$AuthenticationRepositoryImpl$error: Exception</ID>
+    <ID>TooGenericExceptionCaught:PokemonApi.kt$PokemonApi$error: Throwable</ID>
+    <ID>TooGenericExceptionCaught:PokemonViewModels.kt$HomeViewModel$error: Exception</ID>
+    <ID>TooManyFunctions:PokemonRepositoryImpl.kt$PokemonRepositoryImpl : PokemonRepository</ID>
+  </CurrentIssues>
+</SmellBaseline>

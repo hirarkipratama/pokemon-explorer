@@ -13,7 +13,6 @@ import dev.hirarki.magnex.feature.home.domain.User
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
-import kotlin.random.Random
 
 class AuthenticationRepositoryImpl(
     private val database: MagNexDatabase,
@@ -31,20 +30,27 @@ class AuthenticationRepositoryImpl(
 
         val salt = passwordHasher.generateSalt()
         val hash = passwordHasher.hash(password, salt)
-        val id = Random.Default.nextLong().toString(16)
+        val id = generateId()
         val createdAt = 0L
 
         return try {
-            database.authQueries.insertUser(
-                id = id,
-                name = name.trim(),
-                email = normalizedEmail,
-                passwordHash = hash.toHexString(),
-                passwordSalt = salt.toHexString(),
-                createdAt = createdAt,
-            )
             val user = User(id, name.trim(), normalizedEmail, createdAt)
-            createSession(user)
+            database.transaction {
+                database.authQueries.insertUser(
+                    id = id,
+                    name = name.trim(),
+                    email = normalizedEmail,
+                    passwordHash = hash.toHexString(),
+                    passwordSalt = salt.toHexString(),
+                    createdAt = createdAt,
+                )
+                database.authQueries.clearSession()
+                database.authQueries.insertSession(
+                    id = generateId(),
+                    userId = user.id,
+                    createdAt = 0L,
+                )
+            }
             user
         } catch (error: AuthenticationError) {
             throw error
@@ -109,14 +115,18 @@ class AuthenticationRepositoryImpl(
 
     private fun createSession(user: User) {
         try {
-            database.authQueries.clearSession()
-            database.authQueries.insertSession(
-                id = Random.Default.nextLong().toString(16),
-                userId = user.id,
-                createdAt = 0L,
-            )
+            database.transaction {
+                database.authQueries.clearSession()
+                database.authQueries.insertSession(
+                    id = generateId(),
+                    userId = user.id,
+                    createdAt = 0L,
+                )
+            }
         } catch (error: Exception) {
             throw AuthenticationError.StorageFailure
         }
     }
+
+    private fun generateId(): String = passwordHasher.generateSalt().toHexString()
 }

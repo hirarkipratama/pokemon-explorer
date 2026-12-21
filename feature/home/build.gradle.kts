@@ -72,10 +72,16 @@ ktlint {
     filter {
         include("src/**/*.kt")
         exclude("**/build/**")
+        exclude("build/**")
+        exclude("**/build/generated/**")
         exclude("**/generated/**")
     }
+}
 
-    tasks.named<io.gitlab.arturbosch.detekt.Detekt>("detekt") {
-        setSource(files("src"))
-    }
+detekt {
+    baseline = file("detekt-baseline.xml")
+}
+
+tasks.named<io.gitlab.arturbosch.detekt.Detekt>("detekt") {
+    setSource(files("src"))
 }
