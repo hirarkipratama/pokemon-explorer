@@ -7,7 +7,7 @@
 	objects = {
 
 /* Begin PBXFileReference section */
-		63DD32EFD72ADE97F78CD22A /* MagNex.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = MagNex.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		63DD32EFD72ADE97F78CD22A /* Pokemon Explorer.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Pokemon Explorer.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -21,17 +21,17 @@
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
+		560384F5D45A05957B379417 /* Configuration */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Configuration;
+			sourceTree = "<group>";
+		};
 		83BE10F982508B67F60948CC /* iosApp */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
 				FC6B801EA113C7565B8FA8E7 /* Exceptions for "iosApp" folder in "iosApp" target */,
 			);
 			path = iosApp;
-			sourceTree = "<group>";
-		};
-		560384F5D45A05957B379417 /* Configuration */ = {
-			isa = PBXFileSystemSynchronizedRootGroup;
-			path = Configuration;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -47,6 +47,14 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		2C2E45782DE436A1A1E80E74 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				63DD32EFD72ADE97F78CD22A /* Pokemon Explorer.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
 		FE244CE59B0C2C6A570FC569 = {
 			isa = PBXGroup;
 			children = (
@@ -54,14 +62,6 @@
 				83BE10F982508B67F60948CC /* iosApp */,
 				2C2E45782DE436A1A1E80E74 /* Products */,
 			);
-			sourceTree = "<group>";
-		};
-		2C2E45782DE436A1A1E80E74 /* Products */ = {
-			isa = PBXGroup;
-			children = (
-				63DD32EFD72ADE97F78CD22A /* MagNex.app */,
-			);
-			name = Products;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -87,7 +87,7 @@
 			packageProductDependencies = (
 			);
 			productName = iosApp;
-			productReference = 63DD32EFD72ADE97F78CD22A /* MagNex.app */;
+			productReference = 63DD32EFD72ADE97F78CD22A /* Pokemon Explorer.app */;
 			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
@@ -312,7 +312,10 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				OTHER_LDFLAGS = "$(inherited) -lsqlite3";
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-lsqlite3",
+				);
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
@@ -341,7 +344,10 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				OTHER_LDFLAGS = "$(inherited) -lsqlite3";
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-lsqlite3",
+				);
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
@@ -351,20 +357,20 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		B3BEAB047679E61C1819175E /* Build configuration list for PBXProject "iosApp" */ = {
-			isa = XCConfigurationList;
-			buildConfigurations = (
-				02765F4D3B81246309DBF135 /* Debug */,
-				5627745A1D90D75C2131024F /* Release */,
-			);
-			defaultConfigurationIsVisible = 0;
-			defaultConfigurationName = Release;
-		};
 		1855D7B814261FE8ADC6A765 /* Build configuration list for PBXNativeTarget "iosApp" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				5CECD22ECC4D03B897C76C7B /* Debug */,
 				83DCE35EA566EEEEE32C364D /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		B3BEAB047679E61C1819175E /* Build configuration list for PBXProject "iosApp" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				02765F4D3B81246309DBF135 /* Debug */,
+				5627745A1D90D75C2131024F /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
