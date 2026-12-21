@@ -1,0 +1,13 @@
+CREATE TABLE AppPreference (
+    key TEXT NOT NULL PRIMARY KEY,
+    value TEXT NOT NULL
+);
+
+selectByKey:
+SELECT * FROM AppPreference WHERE key = ?;
+
+upsert:
+INSERT OR REPLACE INTO AppPreference(key, value) VALUES (?, ?);
+
+deleteByKey:
+DELETE FROM AppPreference WHERE key = ?;

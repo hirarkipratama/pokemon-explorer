@@ -1,0 +1,22 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  gradle-validation:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+      - run: ./gradlew :core:allTests :shared:allTests :feature:home:allTests :composeApp:allTests
+      - run: ./gradlew :androidApp:assembleProductionDebug :androidApp:assembleUatDebug :androidApp:assembleBvtDebug :androidApp:assembleProductionRelease
+      - run: ./gradlew :composeApp:linkDebugFrameworkIosSimulatorArm64 :composeApp:linkDebugFrameworkIosArm64
+      - run: ./gradlew :androidApp:ktlintCheck :core:ktlintCheck :shared:ktlintCheck :feature:home:ktlintCheck :styling:ktlintCheck :composeApp:ktlintCheck
+      - run: ./gradlew :androidApp:detekt :core:detekt :shared:detekt :feature:home:detekt :styling:detekt :composeApp:detekt
+      - run: xcodebuild -project iosApp/iosApp.xcodeproj -scheme iosApp -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
