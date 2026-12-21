@@ -59,6 +59,8 @@ private fun AuthForm(uiState: AuthenticationUiState, viewModel: AuthenticationVi
     var name by remember { mutableStateOf("") }
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
+    var confirmPassword by remember { mutableStateOf("") }
+    var confirmPasswordError by remember { mutableStateOf<String?>(null) }
 
     Text(if (isRegistering) "Create account" else "Sign in")
     if (isRegistering) {
@@ -88,6 +90,17 @@ private fun AuthForm(uiState: AuthenticationUiState, viewModel: AuthenticationVi
         supportingText = uiState.passwordError?.let { { Text(it) } },
         modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
     )
+    if (isRegistering) {
+        OutlinedTextField(
+            value = confirmPassword,
+            onValueChange = { confirmPassword = it; confirmPasswordError = null },
+            label = { Text("Confirm password") },
+            visualTransformation = PasswordVisualTransformation(),
+            isError = confirmPasswordError != null,
+            supportingText = confirmPasswordError?.let { { Text(it) } },
+            modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+        )
+    }
     uiState.generalError?.let { Text(it, modifier = Modifier.padding(top = 8.dp)) }
 
     if (uiState.isSubmitting) {
@@ -95,8 +108,14 @@ private fun AuthForm(uiState: AuthenticationUiState, viewModel: AuthenticationVi
     } else {
         Button(
             onClick = {
-                if (isRegistering) viewModel.register(name, email, password)
-                else viewModel.login(email, password)
+                if (isRegistering) {
+                    if (confirmPassword != password) {
+                        confirmPasswordError = "Passwords do not match"
+                    } else {
+                        confirmPasswordError = null
+                        viewModel.register(name, email, password)
+                    }
+                } else viewModel.login(email, password)
             },
             modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
         ) { Text(if (isRegistering) "Register" else "Login") }

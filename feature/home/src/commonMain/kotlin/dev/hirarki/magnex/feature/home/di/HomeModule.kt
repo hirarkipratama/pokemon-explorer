@@ -20,7 +20,10 @@ import dev.hirarki.magnex.feature.home.domain.LogoutUseCase
 import dev.hirarki.magnex.feature.home.domain.ObserveAuthenticationStateUseCase
 import dev.hirarki.magnex.feature.home.domain.RegisterUseCase
 import dev.hirarki.magnex.feature.home.presentation.AuthenticationViewModel
+import dev.hirarki.magnex.feature.home.presentation.DetailViewModel
 import dev.hirarki.magnex.feature.home.presentation.GreetingViewModel
+import dev.hirarki.magnex.feature.home.presentation.HomeViewModel
+import dev.hirarki.magnex.feature.home.presentation.SearchViewModel
 import org.koin.core.module.Module
 import org.koin.core.module.dsl.singleOf
 import org.koin.core.module.dsl.viewModelOf
@@ -46,4 +49,7 @@ val homeModule: Module =
         singleOf(::ObserveCachedPokemonDetailUseCase)
         viewModelOf(::GreetingViewModel)
         viewModelOf(::AuthenticationViewModel)
+        viewModelOf(::HomeViewModel)
+        viewModelOf(::SearchViewModel)
+        viewModelOf(::DetailViewModel)
     }
