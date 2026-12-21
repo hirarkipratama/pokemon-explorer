@@ -9,3 +9,13 @@ plugins {
     alias(libs.plugins.detekt) apply false
     alias(libs.plugins.ktlint) apply false
 }
+
+subprojects {
+    plugins.withId("org.jlleitschuh.gradle.ktlint") {
+        afterEvaluate {
+            tasks.withType<org.jlleitschuh.gradle.ktlint.tasks.KtLintCheckTask>().configureEach {
+                setSource(project.fileTree("src") { include("**/*.kt") })
+            }
+        }
+    }
+}

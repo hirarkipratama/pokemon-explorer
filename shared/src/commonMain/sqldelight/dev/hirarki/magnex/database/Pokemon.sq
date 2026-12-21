@@ -1,0 +1,96 @@
+CREATE TABLE Pokemon (
+    id INTEGER NOT NULL PRIMARY KEY,
+    name TEXT NOT NULL UNIQUE,
+    apiUrl TEXT,
+    cachedAt INTEGER NOT NULL
+);
+
+CREATE TABLE PokemonAbility (
+    pokemonId INTEGER NOT NULL,
+    name TEXT NOT NULL,
+    PRIMARY KEY (pokemonId, name),
+    FOREIGN KEY (pokemonId) REFERENCES Pokemon(id) ON DELETE CASCADE
+);
+
+CREATE TABLE PokemonPage (
+    pageOffset INTEGER NOT NULL,
+    position INTEGER NOT NULL,
+    pokemonId INTEGER NOT NULL,
+    PRIMARY KEY (pageOffset, position),
+    FOREIGN KEY (pokemonId) REFERENCES Pokemon(id) ON DELETE CASCADE
+);
+
+CREATE TABLE PokemonCacheMetadata (
+    pageOffset INTEGER NOT NULL PRIMARY KEY,
+    hasNext INTEGER NOT NULL,
+    cachedAt INTEGER NOT NULL
+);
+
+upsertPokemon:
+INSERT OR IGNORE INTO Pokemon(id, name, apiUrl, cachedAt)
+VALUES (?, ?, ?, ?);
+
+updatePokemonFromPage:
+UPDATE Pokemon
+SET name = ?, apiUrl = ?, cachedAt = ?
+WHERE id = ?;
+
+insertPokemonIfAbsent:
+INSERT OR IGNORE INTO Pokemon(id, name, apiUrl, cachedAt)
+VALUES (?, ?, ?, ?);
+
+updatePokemonFromDetail:
+UPDATE Pokemon
+SET name = ?, apiUrl = COALESCE(apiUrl, ?), cachedAt = ?
+WHERE id = ?;
+
+replaceAbilities:
+DELETE FROM PokemonAbility WHERE pokemonId = ?;
+
+insertAbility:
+INSERT OR REPLACE INTO PokemonAbility(pokemonId, name) VALUES (?, ?);
+
+insertPageItem:
+INSERT OR REPLACE INTO PokemonPage(pageOffset, position, pokemonId) VALUES (?, ?, ?);
+
+deletePageItems:
+DELETE FROM PokemonPage WHERE pageOffset = ?;
+
+upsertPageMetadata:
+INSERT OR REPLACE INTO PokemonCacheMetadata(pageOffset, hasNext, cachedAt)
+VALUES (?, ?, ?);
+
+selectAllPokemon:
+SELECT Pokemon.*
+FROM Pokemon
+WHERE Pokemon.id IN (
+    SELECT pokemonId FROM PokemonPage
+)
+GROUP BY Pokemon.id
+ORDER BY MIN((SELECT position FROM PokemonPage WHERE pokemonId = Pokemon.id ORDER BY pageOffset, position LIMIT 1));
+
+selectPagedPokemon:
+SELECT Pokemon.*
+FROM PokemonPage
+INNER JOIN Pokemon ON Pokemon.id = PokemonPage.pokemonId
+WHERE PokemonPage.pageOffset = ?
+ORDER BY PokemonPage.position;
+
+selectPokemonByName:
+SELECT * FROM Pokemon WHERE lower(name) = lower(?) LIMIT 1;
+
+selectPokemonAbilities:
+SELECT name FROM PokemonAbility WHERE pokemonId = ? ORDER BY name;
+
+selectPageMetadata:
+SELECT * FROM PokemonCacheMetadata WHERE pageOffset = ?;
+
+observePokemonList:
+SELECT Pokemon.*
+FROM Pokemon
+WHERE Pokemon.id IN (SELECT pokemonId FROM PokemonPage)
+GROUP BY Pokemon.id
+ORDER BY MIN((SELECT position FROM PokemonPage WHERE pokemonId = Pokemon.id ORDER BY pageOffset, position LIMIT 1));
+
+observePokemonDetail:
+SELECT * FROM Pokemon WHERE lower(name) = lower(?) LIMIT 1;

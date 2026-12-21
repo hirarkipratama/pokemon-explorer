@@ -43,7 +43,13 @@ kotlin {
             implementation(project(":shared"))
             implementation(project(":styling"))
             implementation(libs.compose.runtime)
+            implementation(libs.compose.foundation)
+            implementation(libs.compose.material3)
+            implementation(libs.compose.ui)
             implementation(libs.koin.core)
+            implementation(libs.koin.compose)
+            implementation(libs.koin.compose.viewmodel)
+            implementation(libs.androidx.lifecycle.viewmodelCompose)
             implementation(libs.kotlinx.coroutines.core)
             implementation(libs.sqldelight.runtime)
         }
@@ -57,6 +63,8 @@ ktlint {
     filter {
         include("src/**/*.kt")
         exclude("**/build/**")
+        exclude("build/**")
+        exclude("**/build/generated/**")
         exclude("**/generated/**")
     }
 

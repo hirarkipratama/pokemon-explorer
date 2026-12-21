@@ -34,6 +34,8 @@ android {
             filter {
                 include("src/**/*.kt")
                 exclude("**/build/**")
+                exclude("build/**")
+                exclude("**/build/generated/**")
                 exclude("**/generated/**")
             }
 
@@ -61,19 +63,19 @@ android {
             dimension = "environment"
             applicationId = "dev.hirarki.magnex"
             buildConfigField("String", "ENVIRONMENT", "\"production\"")
-            buildConfigField("String", "API_BASE_URL", "\"https://api.example.com/\"")
+            buildConfigField("String", "API_BASE_URL", "\"https://pokeapi.co/api/v2/\"")
         }
         create("uat") {
             dimension = "environment"
             applicationId = "dev.hirarki.magnex.uat"
             buildConfigField("String", "ENVIRONMENT", "\"uat\"")
-            buildConfigField("String", "API_BASE_URL", "\"https://uat-api.example.com/\"")
+            buildConfigField("String", "API_BASE_URL", "\"https://pokeapi.co/api/v2/\"")
         }
         create("bvt") {
             dimension = "environment"
             applicationId = "dev.hirarki.magnex.bvt"
             buildConfigField("String", "ENVIRONMENT", "\"bvt\"")
-            buildConfigField("String", "API_BASE_URL", "\"https://bvt-api.example.com/\"")
+            buildConfigField("String", "API_BASE_URL", "\"https://pokeapi.co/api/v2/\"")
         }
     }
     buildTypes {

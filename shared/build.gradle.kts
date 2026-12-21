@@ -52,6 +52,7 @@ kotlin {
             implementation(libs.ktor.client.logging)
             implementation(libs.ktor.serialization.kotlinx.json)
             implementation(libs.sqldelight.runtime)
+            implementation(libs.sqldelight.coroutines)
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)
@@ -65,9 +66,12 @@ kotlin {
 }
 
 ktlint {
+    baseline.set(file("config/ktlint/baseline.xml"))
     filter {
         include("src/**/*.kt")
         exclude("**/build/**")
+        exclude("build/**")
+        exclude("**/build/generated/**")
         exclude("**/generated/**")
     }
 

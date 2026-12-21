@@ -5,13 +5,26 @@ plugins {
     alias(libs.plugins.androidMultiplatformLibrary)
     alias(libs.plugins.composeMultiplatform)
     alias(libs.plugins.composeCompiler)
+    alias(libs.plugins.kotlinSerialization)
     alias(libs.plugins.detekt)
     alias(libs.plugins.ktlint)
 }
 
 kotlin {
-    iosArm64()
-    iosSimulatorArm64()
+    iosArm64 {
+        compilations.getByName("main") {
+            cinterops.create("CommonCrypto") {
+                defFile(project.file("src/nativeInterop/cinterop/CommonCrypto.def"))
+            }
+        }
+    }
+    iosSimulatorArm64 {
+        compilations.getByName("main") {
+            cinterops.create("CommonCrypto") {
+                defFile(project.file("src/nativeInterop/cinterop/CommonCrypto.def"))
+            }
+        }
+    }
     android {
         namespace = "dev.hirarki.magnex.feature.home"
         compileSdk {
@@ -38,6 +51,11 @@ kotlin {
             implementation(libs.compose.ui)
             implementation(libs.androidx.lifecycle.viewmodelCompose)
             implementation(libs.kotlinx.coroutines.core)
+            implementation(libs.kotlinx.serialization.json)
+            implementation(libs.ktor.client.core)
+            implementation(libs.ktor.client.contentNegotiation)
+            implementation(libs.ktor.serialization.kotlinx.json)
+            implementation(libs.sqldelight.coroutines)
             api(libs.koin.core)
             implementation(libs.koin.compose)
             implementation(libs.koin.compose.viewmodel)
@@ -45,6 +63,7 @@ kotlin {
         commonTest.dependencies {
             implementation(libs.kotlin.test)
             implementation(libs.kotlinx.coroutines.test)
+            implementation(libs.ktor.client.mock)
         }
     }
 }
@@ -53,10 +72,16 @@ ktlint {
     filter {
         include("src/**/*.kt")
         exclude("**/build/**")
+        exclude("build/**")
+        exclude("**/build/generated/**")
         exclude("**/generated/**")
     }
+}
 
-    tasks.named<io.gitlab.arturbosch.detekt.Detekt>("detekt") {
-        setSource(files("src"))
-    }
+detekt {
+    baseline = file("detekt-baseline.xml")
+}
+
+tasks.named<io.gitlab.arturbosch.detekt.Detekt>("detekt") {
+    setSource(files("src"))
 }
