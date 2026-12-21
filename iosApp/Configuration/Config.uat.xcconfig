@@ -2,6 +2,6 @@ TEAM_ID=
 PRODUCT_NAME=MagNex UAT
 PRODUCT_BUNDLE_IDENTIFIER=dev.hirarki.magnex.uat.MagNex$(TEAM_ID)
 ENVIRONMENT=uat
-API_BASE_URL = https:/$()/uat-api.example.com/
+API_BASE_URL = https:/$()/pokeapi.co/api/v2/
 CURRENT_PROJECT_VERSION=1
 MARKETING_VERSION=1.0

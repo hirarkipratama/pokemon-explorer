@@ -30,7 +30,16 @@ expect class PlatformPasswordHasher() : PasswordHasher {
     ): Boolean
 }
 
-fun ByteArray.toHexString(): String = joinToString("") { byte -> "${byte.toInt() and 0xff}".padStart(2, '0') }
+private const val HEX_DIGITS = "0123456789abcdef"
+
+fun ByteArray.toHexString(): String =
+    buildString(size * 2) {
+        for (byte in this@toHexString) {
+            val value = byte.toInt() and 0xff
+            append(HEX_DIGITS[value shr 4])
+            append(HEX_DIGITS[value and 0x0f])
+        }
+    }
 
 fun String.decodeHexBytes(): ByteArray {
     require(length % 2 == 0)

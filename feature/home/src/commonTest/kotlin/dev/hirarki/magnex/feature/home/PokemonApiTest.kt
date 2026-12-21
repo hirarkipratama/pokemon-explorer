@@ -1,5 +1,6 @@
 package dev.hirarki.magnex.feature.home
 
+import dev.hirarki.magnex.core.config.AppConfig
 import dev.hirarki.magnex.feature.home.data.remote.PokemonApi
 import dev.hirarki.magnex.feature.home.domain.PokemonError
 import io.ktor.client.HttpClient
@@ -18,6 +19,8 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 
 class PokemonApiTest {
+    private val config = AppConfig.from("production", "https://pokeapi.co/api/v2/")
+
     @Test
     fun successfulListing() =
         runTest {
@@ -37,7 +40,7 @@ class PokemonApiTest {
                     install(ContentNegotiation) { json(Json { ignoreUnknownKeys = true }) }
                 }
 
-            val page = PokemonApi(client).getPage(10, 0)
+            val page = PokemonApi(client, config).getPage(10, 0)
 
             assertEquals(1, page.count)
             assertEquals("bulbasaur", page.results.single().name)
@@ -59,7 +62,7 @@ class PokemonApiTest {
                     expectSuccess = true
                     install(ContentNegotiation) { json(Json { ignoreUnknownKeys = true }) }
                 }
-            val detail = PokemonApi(detailClient).getDetail("pikachu")
+            val detail = PokemonApi(detailClient, config).getDetail("pikachu")
             assertEquals("pikachu", detail.name)
             assertEquals("static", detail.abilities.single().ability.name)
 
@@ -73,7 +76,7 @@ class PokemonApiTest {
                     install(ContentNegotiation) { json(Json { ignoreUnknownKeys = true }) }
                 }
             assertFailsWith<PokemonError.NotFound> {
-                PokemonApi(missingClient).getDetail("missing")
+                PokemonApi(missingClient, config).getDetail("missing")
             }
         }
 
@@ -90,7 +93,7 @@ class PokemonApiTest {
                         install(ContentNegotiation) { json(Json { ignoreUnknownKeys = true }) }
                     }
                 assertFailsWith(expected::class) {
-                    PokemonApi(client).getDetail("pikachu")
+                    PokemonApi(client, config).getDetail("pikachu")
                 }
             }
 

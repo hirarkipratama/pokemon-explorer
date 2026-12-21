@@ -106,7 +106,7 @@ class AuthenticationViewModel(
                 _state.value = _state.value.copy(isSubmitting = false, passwordError = error.message)
             } catch (error: AuthenticationError) {
                 _state.value = _state.value.copy(isSubmitting = false, generalError = error.message)
-            } catch (error: Exception) {
+            } catch (_: Exception) {
                 _state.value = _state.value.copy(isSubmitting = false, generalError = "Unable to complete authentication")
             }
         }

@@ -1,5 +1,6 @@
 package dev.hirarki.magnex.feature.home.data.remote
 
+import dev.hirarki.magnex.core.config.AppConfig
 import dev.hirarki.magnex.feature.home.domain.PokemonError
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
@@ -12,7 +13,6 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerializationException
 
-private const val POKEAPI_BASE_URL = "https://pokeapi.co/api/v2"
 
 @Serializable
 data class PokemonListDto(
@@ -43,13 +43,16 @@ data class PokemonAbilitySlotDto(
 @Serializable
 data class PokemonAbilityDto(val name: String)
 
-class PokemonApi(private val client: HttpClient) {
+class PokemonApi(
+    private val client: HttpClient,
+    private val config: AppConfig,
+) {
     suspend fun getPage(
         limit: Int,
         offset: Int,
     ): PokemonListDto =
         try {
-            client.get("$POKEAPI_BASE_URL/pokemon") {
+            client.get("${config.apiBaseUrl.trimEnd('/')}/pokemon") {
                 parameter("limit", limit)
                 parameter("offset", offset)
             }.body()
@@ -59,7 +62,7 @@ class PokemonApi(private val client: HttpClient) {
 
     suspend fun getDetail(name: String): PokemonDetailDto =
         try {
-            client.get("$POKEAPI_BASE_URL/pokemon/${normalizePathName(name)}").body()
+            client.get("${config.apiBaseUrl.trimEnd('/')}/pokemon/${normalizePathName(name)}").body()
         } catch (error: Throwable) {
             throw mapError(error)
         }
