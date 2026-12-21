@@ -39,7 +39,7 @@ fun SearchScreen(
     }
 
     Column(Modifier.fillMaxSize().padding(20.dp)) {
-        TextButton(onClick = onBack) { Text("← Back") }
+        TextButton(onClick = onBack) { Text("Back") }
         Text("Search Pokémon", fontWeight = FontWeight.Bold)
         OutlinedTextField(
             value = state.query,
